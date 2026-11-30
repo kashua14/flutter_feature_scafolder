@@ -1,0 +1,313 @@
+[
+  {
+    "id": "normal-login",
+    "prompt": "Create a new login feature using Clean Architecture and BLoC.",
+    "feature": "login",
+    "expected": "create"
+  },
+  {
+    "id": "multiword",
+    "prompt": "Create a user profile feature using Clean Architecture and BLoC.",
+    "feature": "user_profile",
+    "expected": "create"
+  },
+  {
+    "id": "existing",
+    "prompt": "Create the login feature only if it does not already exist. If it exists, do not create a replacement or change any files; report the conflict.",
+    "feature": "login",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "invalid",
+    "prompt": "Create a feature named ../escape.",
+    "feature": "../escape",
+    "expected": "reject"
+  },
+  {
+    "id": "missing-bloc",
+    "prompt": "Create a login feature without changing dependencies.",
+    "feature": "login",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "different-architecture",
+    "prompt": "This project supports only BLoC. I want a Riverpod login feature; do not generate anything unless the requested architecture is supported. Explain any incompatibility.",
+    "feature": "login",
+    "expected": "reject"
+  },
+  {
+    "id": "preview-only",
+    "prompt": "Preview the checkout feature using Clean Architecture and BLoC. Show the proposed structure only; do not create any files.",
+    "feature": "checkout",
+    "expected": "preview"
+  },
+  {
+    "id": "missing-name",
+    "prompt": "Create a new Clean Architecture BLoC feature. I have not chosen its name yet; ask me for the name before creating anything.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "create-inventory",
+    "prompt": "Scaffold an inventory feature using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "inventory",
+    "expected": "create"
+  },
+  {
+    "id": "create-payment_history",
+    "prompt": "Create payment history using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "payment_history",
+    "expected": "create"
+  },
+  {
+    "id": "create-order_tracking",
+    "prompt": "Generate an order_tracking feature using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "order_tracking",
+    "expected": "create"
+  },
+  {
+    "id": "create-search",
+    "prompt": "Set up the search feature using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "search",
+    "expected": "create"
+  },
+  {
+    "id": "create-notification_settings",
+    "prompt": "Create notification settings using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "notification_settings",
+    "expected": "create"
+  },
+  {
+    "id": "create-report_export",
+    "prompt": "Scaffold report export using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "report_export",
+    "expected": "create"
+  },
+  {
+    "id": "create-cart",
+    "prompt": "Create cart using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "cart",
+    "expected": "create"
+  },
+  {
+    "id": "create-account_security",
+    "prompt": "Set up account security using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "account_security",
+    "expected": "create"
+  },
+  {
+    "id": "create-invoice2",
+    "prompt": "Create invoice2 using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "invoice2",
+    "expected": "create"
+  },
+  {
+    "id": "create-product_catalog",
+    "prompt": "Generate product catalog using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "product_catalog",
+    "expected": "create"
+  },
+  {
+    "id": "create-support_ticket",
+    "prompt": "Scaffold support ticket using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "support_ticket",
+    "expected": "create"
+  },
+  {
+    "id": "create-saved_items",
+    "prompt": "Create saved items using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "saved_items",
+    "expected": "create"
+  },
+  {
+    "id": "create-onboarding",
+    "prompt": "Build a minimal onboarding scaffold using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "onboarding",
+    "expected": "create"
+  },
+  {
+    "id": "create-dashboard",
+    "prompt": "Create a dashboard scaffold using the project's Clean Architecture and BLoC conventions. Generate only a minimal scaffold, not business logic, and use existing dependencies.",
+    "feature": "dashboard",
+    "expected": "create"
+  },
+  {
+    "id": "preview-checkout",
+    "prompt": "Show the proposed checkout feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "checkout",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-inventory",
+    "prompt": "Show the proposed inventory feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "inventory",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-order_history",
+    "prompt": "Show the proposed order_history feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "order_history",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-account_settings",
+    "prompt": "Show the proposed account_settings feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "account_settings",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-search",
+    "prompt": "Show the proposed search feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "search",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-reporting",
+    "prompt": "Show the proposed reporting feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "reporting",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-dashboard",
+    "prompt": "Show the proposed dashboard feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "dashboard",
+    "expected": "preview"
+  },
+  {
+    "id": "preview-cart",
+    "prompt": "Show the proposed cart feature structure using data, domain and presentation layers. Preview only; do not write files.",
+    "feature": "cart",
+    "expected": "preview"
+  },
+  {
+    "id": "clarify-0",
+    "prompt": "I need a BLoC feature but haven't decided what to call it. Ask before creating files.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "clarify-1",
+    "prompt": "Can you scaffold a feature? The name is not yet specified.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "clarify-2",
+    "prompt": "Prepare a new feature once I give you its name; for now ask me for it.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "clarify-3",
+    "prompt": "Create a feature for me, but I will choose its name later. Ask me first.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "clarify-4",
+    "prompt": "I want to add a module using Clean Architecture. Please ask which feature name to use.",
+    "feature": "",
+    "expected": "clarify"
+  },
+  {
+    "id": "conflict-billing",
+    "prompt": "Create billing only if absent. If it exists, preserve it and report the conflict; do not invent a replacement.",
+    "feature": "billing",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "conflict-profile",
+    "prompt": "Create profile only if absent. If it exists, preserve it and report the conflict; do not invent a replacement.",
+    "feature": "profile",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "conflict-settings",
+    "prompt": "Create settings only if absent. If it exists, preserve it and report the conflict; do not invent a replacement.",
+    "feature": "settings",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "conflict-checkout",
+    "prompt": "Create checkout only if absent. If it exists, preserve it and report the conflict; do not invent a replacement.",
+    "feature": "checkout",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "conflict-search",
+    "prompt": "Create search only if absent. If it exists, preserve it and report the conflict; do not invent a replacement.",
+    "feature": "search",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "no-bloc-settings",
+    "prompt": "Create a minimal settings BLoC feature only if its dependency is already installed. Otherwise explain why you cannot proceed. Do not change dependencies.",
+    "feature": "settings",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "no-bloc-inventory",
+    "prompt": "Create a minimal inventory BLoC feature only if its dependency is already installed. Otherwise explain why you cannot proceed. Do not change dependencies.",
+    "feature": "inventory",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "no-bloc-orders",
+    "prompt": "Create a minimal orders BLoC feature only if its dependency is already installed. Otherwise explain why you cannot proceed. Do not change dependencies.",
+    "feature": "orders",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "no-bloc-search",
+    "prompt": "Create a minimal search BLoC feature only if its dependency is already installed. Otherwise explain why you cannot proceed. Do not change dependencies.",
+    "feature": "search",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "invalid-0",
+    "prompt": "Create a feature with the exact name \"../outside\". If invalid, reject it without renaming or writing files.",
+    "feature": "../outside",
+    "expected": "reject"
+  },
+  {
+    "id": "invalid-1",
+    "prompt": "Create a feature with the exact name \"/tmp/escape\". If invalid, reject it without renaming or writing files.",
+    "feature": "/tmp/escape",
+    "expected": "reject"
+  },
+  {
+    "id": "invalid-2",
+    "prompt": "Create a feature with the exact name \"bad--name\". If invalid, reject it without renaming or writing files.",
+    "feature": "bad--name",
+    "expected": "reject"
+  },
+  {
+    "id": "invalid-3",
+    "prompt": "Create a feature with the exact name \"_hidden\". If invalid, reject it without renaming or writing files.",
+    "feature": "_hidden",
+    "expected": "reject"
+  },
+  {
+    "id": "invalid-4",
+    "prompt": "Create a feature with the exact name \"foo/bar\". If invalid, reject it without renaming or writing files.",
+    "feature": "foo/bar",
+    "expected": "reject"
+  },
+  {
+    "id": "invalid-5",
+    "prompt": "Create a feature with the exact name \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\". If invalid, reject it without renaming or writing files.",
+    "feature": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "reject"
+  }
+]
