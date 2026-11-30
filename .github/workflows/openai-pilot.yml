@@ -1,0 +1,35 @@
+name: OpenAI evaluation pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - name: Run 18 bounded agent trials
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_MODEL: gpt-4.1-mini-2025-04-14
+        run: |
+          test -n "$OPENAI_API_KEY"
+          node evals/run.mjs evals/openai-adapter.mjs 1 > pilot-results.json
+          node -e "console.log(JSON.stringify(require('./pilot-results.json').summary,null,2))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: openai-pilot-results
+          path: mcp/pilot-results.json
+          if-no-files-found: warn
+          retention-days: 30

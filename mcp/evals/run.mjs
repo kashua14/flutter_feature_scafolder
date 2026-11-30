@@ -47,10 +47,10 @@ for(let trial=0;trial<repeats;trial++)for(const [index,c] of cases.entries())for
   if(c.fixture==='existing'){await mkdir(join(root,'lib/features/login'),{recursive:true});await writeFile(join(root,'lib/features/login/keep.dart'),'// preserve\n');}
   const before=await snapshot(root);const start=performance.now();
   let usage={},error=null;
-  try{usage=await runAgent({root,prompt:c.prompt,arm,modelId,mcp:arm==='baseline'?null:{command:process.execPath,args:[serverPath],env:{FLUTTER_PROJECT_ROOT:root}},skill:arm==='mcp-skill'?skill:null})??{};}catch(e){error=String(e);}
+  try{usage=await runAgent({root,prompt:c.prompt,arm,modelId,mcp:arm==='baseline'?null:{command:process.execPath,args:[serverPath],env:{FLUTTER_PROJECT_ROOT:root}},skill:arm==='mcp-skill'?skill:null})??{};error=usage.error??null;}catch(e){error=String(e);}
   const latencyMs=performance.now()-start;
   const scored=grade(c,before,await snapshot(root));
-  results.push({caseId:c.id,trial,arm,...scored,success:error&&scored.success!==null?false:scored.success,error,latencyMs,inputTokens:usage.inputTokens??null,outputTokens:usage.outputTokens??null});
+  results.push({caseId:c.id,trial,arm,...scored,success:error&&scored.success!==null?false:scored.success,error,latencyMs,inputTokens:usage.inputTokens??null,outputTokens:usage.outputTokens??null,cachedInputTokens:usage.cachedInputTokens??null,toolCalls:usage.toolCalls??null});
  }finally{await rm(root,{recursive:true,force:true});}
 }
 const summary=arms.map(arm=>{const rows=results.filter(r=>r.arm===arm&&r.success!==null);return {arm,n:rows.length,passed:rows.filter(r=>r.success).length,successRate:rows.length?rows.filter(r=>r.success).length/rows.length:null};});
