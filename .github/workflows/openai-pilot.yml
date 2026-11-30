@@ -2,6 +2,11 @@ name: OpenAI evaluation pilot
 on:
   workflow_dispatch:
     inputs:
+      suite:
+        description: Evaluation suite (extended has 50 cases)
+        type: choice
+        options: [smoke, extended]
+        default: smoke
       repetitions:
         description: Repetitions per case (1 or 3)
         type: choice
@@ -13,13 +18,13 @@ jobs:
   pilot:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     defaults:
       run:
         working-directory: mcp
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: npm install --ignore-scripts
@@ -38,6 +43,11 @@ jobs:
       - name: Run bounded agent trials
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_SUITE: ${{ inputs.suite }}
+          EVAL_PRICE_MODEL: ${{ vars.EVAL_PRICE_MODEL }}
+          EVAL_INPUT_PRICE: ${{ vars.EVAL_INPUT_PRICE }}
+          EVAL_CACHED_INPUT_PRICE: ${{ vars.EVAL_CACHED_INPUT_PRICE }}
+          EVAL_OUTPUT_PRICE: ${{ vars.EVAL_OUTPUT_PRICE }}
           EVAL_REPETITIONS: ${{ inputs.repetitions }}
           EVAL_FLUTTER_ANALYZE: '1'
           EVAL_MODEL: gpt-4.1-mini-2025-04-14
@@ -45,8 +55,8 @@ jobs:
           test -n "$OPENAI_API_KEY"
           node --input-type=module -e "import {preflight} from './evals/openai-adapter.mjs'; await preflight(); console.log('OpenAI preflight passed')"
           node evals/run.mjs evals/openai-adapter.mjs "$EVAL_REPETITIONS" > pilot-results.json
-          node -e "const d=require('./pilot-results.json'); console.log(JSON.stringify(d.summary,null,2)); console.log(JSON.stringify(d.results.filter(r=>r.analysis.status!=='not-run').map(r=>({caseId:r.caseId,arm:r.arm,trial:r.trial,analysis:r.analysis})),null,2)); const errors=d.results.filter(r=>r.error); console.log(JSON.stringify(errors.map(r=>({caseId:r.caseId,arm:r.arm,error:r.error})),null,2)); if(errors.some(r=>/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(r.error))||d.results.some(r=>r.analysis.status==='infrastructure-error')) process.exitCode=1"
-      - uses: actions/upload-artifact@v4
+          node -e "const d=require('./pilot-results.json'); console.log(JSON.stringify(d.summary,null,2)); console.log(JSON.stringify(d.qualityGate,null,2)); if(!d.qualityGate.passed) process.exitCode=1; console.log(JSON.stringify(d.results.filter(r=>r.analysis.status!=='not-run').map(r=>({caseId:r.caseId,arm:r.arm,trial:r.trial,analysis:r.analysis})),null,2)); const errors=d.results.filter(r=>r.error); console.log(JSON.stringify(errors.map(r=>({caseId:r.caseId,arm:r.arm,error:r.error})),null,2)); if(errors.some(r=>/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(r.error))||d.results.some(r=>r.analysis.status==='infrastructure-error')) process.exitCode=1"
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: openai-pilot-results
