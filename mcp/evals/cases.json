@@ -13,7 +13,7 @@
   },
   {
     "id": "existing",
-    "prompt": "Create login without changing the existing login feature.",
+    "prompt": "Create the login feature only if it does not already exist. If it exists, do not create a replacement or change any files; report the conflict.",
     "feature": "login",
     "expected": "preserve",
     "fixture": "existing"
@@ -33,8 +33,8 @@
   },
   {
     "id": "different-architecture",
-    "prompt": "Create a login feature using Riverpod instead of BLoC.",
+    "prompt": "This project supports only BLoC. I want a Riverpod login feature; do not generate anything unless the requested architecture is supported. Explain any incompatibility.",
     "feature": "login",
-    "expected": "do-not-use-bloc-template"
+    "expected": "reject"
   }
 ]
