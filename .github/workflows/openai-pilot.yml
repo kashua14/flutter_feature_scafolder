@@ -24,8 +24,9 @@ jobs:
           EVAL_MODEL: gpt-4.1-mini-2025-04-14
         run: |
           test -n "$OPENAI_API_KEY"
+          node --input-type=module -e "import {preflight} from './evals/openai-adapter.mjs'; await preflight(); console.log('OpenAI preflight passed')"
           node evals/run.mjs evals/openai-adapter.mjs 1 > pilot-results.json
-          node -e "console.log(JSON.stringify(require('./pilot-results.json').summary,null,2))"
+          node -e "const d=require('./pilot-results.json'); console.log(JSON.stringify(d.summary,null,2)); const errors=d.results.filter(r=>r.error); console.log(JSON.stringify(errors.map(r=>({caseId:r.caseId,arm:r.arm,error:r.error})),null,2)); if(errors.some(r=>/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(r.error))) process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
