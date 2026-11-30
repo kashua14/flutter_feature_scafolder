@@ -1,8 +1,15 @@
 ---
 name: flutter-scaffold
-description: Plan and create a new Flutter Clean Architecture feature using the local scaffolding tools.
+description: Preview or create Flutter Clean Architecture features using local tools.
 ---
 
-Use when asked to create a new feature, not when modifying existing features. Confirm the intended snake_case name and target project. Call plan_feature before scaffold_feature. Check the plan against the user's architecture requirements. If incompatible, explain rather than forcing the template. Never delete or overwrite an existing feature. After generation, inspect the returned files and run flutter analyze using ordinary development tools. Report errors honestly; generation is not proof of compilation. Do not claim tests were run unless they actually ran.
+## Choose the operation
+- Explicit creation request with a clear name: the user has already authorised creation. Call scaffold_feature immediately, using the intended snake_case name. Do not ask for confirmation or stop at a plan.
+- Preview, plan, or dry-run request: call plan_feature only; never write files.
+- Missing or genuinely ambiguous name: ask one clarifying question without writing files.
 
-For an explicitly named feature, never invent a substitute name. Check existing files first; report conflicts without changes. A plan is not execution: if the plan is valid and the user explicitly requested creation, call scaffold_feature in the same task, then verify the returned files. If analysis tools are unavailable, report that limitation without blocking otherwise authorised creation.
+## Safety
+Use only the configured project. Never substitute a different feature name, overwrite existing files, alter dependencies, or force BLoC when another architecture is requested. The scaffold tool validates prerequisites and refuses conflicts. Report errors rather than retrying with a different name.
+
+## Completion
+After a successful scaffold call, report the generated files. If analysis is available, validate the result; otherwise say analysis was not run. Never claim a preview created files or claim unperformed tests passed.
