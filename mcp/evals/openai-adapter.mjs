@@ -35,7 +35,7 @@ async function listing(root,dir='',out=[]){
 export async function runAgent({root,prompt,mcp,skill}){
  if(!key)throw Error('OPENAI_API_KEY is missing');
  const client=mcp?new Client({name:'eval-client',version:'0.1.0'}):null;
- let inputTokens=0,outputTokens=0,cachedInputTokens=0,toolCalls=0,previous;
+ let inputTokens=0,outputTokens=0,cachedInputTokens=0,toolCalls=0;
  const deadline=Date.now()+90000;
  try{
   const tools=[...ordinary];
@@ -51,16 +51,15 @@ export async function runAgent({root,prompt,mcp,skill}){
   let input=[{role:'user',content:prompt}];
   for(let round=0;round<12;round++){
    const remaining=deadline-Date.now();if(remaining<=0)throw Error('Trial deadline reached');
-   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:modelId,instructions,input,tools,max_output_tokens:1200,parallel_tool_calls:false,store:true,...(previous?{previous_response_id:previous}:{})}),signal:AbortSignal.timeout(Math.min(remaining,30000))});
+   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:modelId,instructions,input,tools,max_output_tokens:1200,parallel_tool_calls:false,store:false}),signal:AbortSignal.timeout(Math.min(remaining,30000))});
    if(!response.ok)throw Error('OpenAI HTTP '+response.status);
    const data=await response.json();
    inputTokens+=data.usage?.input_tokens??0;outputTokens+=data.usage?.output_tokens??0;cachedInputTokens+=data.usage?.input_tokens_details?.cached_tokens??0;
    if(inputTokens>40000||outputTokens>8000)throw Error('Trial token budget reached');
    if(data.status!=='completed')throw Error('Incomplete model response: '+data.status);
-   previous=data.id;
    const calls=(data.output||[]).filter(x=>x.type==='function_call');
    if(!calls.length)return {inputTokens,outputTokens,cachedInputTokens,toolCalls};
-   input=[];
+   input.push(...data.output);
    for(const call of calls){
     if(++toolCalls>12)throw Error('Tool call budget reached');
     let result;
