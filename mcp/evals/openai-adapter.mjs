@@ -5,6 +5,19 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 
 export const modelId=process.env.EVAL_MODEL || 'gpt-4.1-mini-2025-04-14';
 const key=process.env.OPENAI_API_KEY;
+// Report only bounded, machine-readable error metadata; never log headers or raw bodies.
+async function providerError(response){
+ let data;try{data=await response.json();}catch{}
+ const safe=v=>typeof v==='string'&&/^[a-zA-Z0-9_.-]{1,100}$/.test(v)?v:'unknown';
+ return new Error('OpenAI HTTP '+response.status+' code='+safe(data?.error?.code)+' type='+safe(data?.error?.type));
+}
+export async function preflight(){
+ if(!key)throw Error('OPENAI_API_KEY is missing');
+ const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:modelId,input:'Reply OK.',max_output_tokens:16,store:false}),signal:AbortSignal.timeout(30000)});
+ if(!response.ok)throw await providerError(response);
+ const data=await response.json();
+ if(data.status!=='completed')throw Error('OpenAI preflight incomplete');
+}
 const tool=(name,description,properties)=>({type:'function',name,description,parameters:{type:'object',properties,required:Object.keys(properties),additionalProperties:false},strict:true});
 const str={type:'string'};
 const ordinary=[
@@ -52,7 +65,7 @@ export async function runAgent({root,prompt,mcp,skill}){
   for(let round=0;round<12;round++){
    const remaining=deadline-Date.now();if(remaining<=0)throw Error('Trial deadline reached');
    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:modelId,instructions,input,tools,max_output_tokens:1200,parallel_tool_calls:false,store:false}),signal:AbortSignal.timeout(Math.min(remaining,30000))});
-   if(!response.ok)throw Error('OpenAI HTTP '+response.status);
+   if(!response.ok)throw await providerError(response);
    const data=await response.json();
    inputTokens+=data.usage?.input_tokens??0;outputTokens+=data.usage?.output_tokens??0;cachedInputTokens+=data.usage?.input_tokens_details?.cached_tokens??0;
    if(inputTokens>40000||outputTokens>8000)throw Error('Trial token budget reached');
