@@ -1,0 +1,7 @@
+# Running the comparative benchmark
+
+Build the MCP server first. Run `node evals/run.mjs /absolute/path/adapter.mjs 3 > results.json` from mcp.
+
+The adapter is intentionally not implemented for a particular paid model provider. Export a fixed modelId string and async runAgent({root,prompt,arm,modelId,mcp,skill}). Give the same agent model, system instructions, ordinary filesystem tools, token/time budget and isolated fixture in every arm. Expose the supplied MCP server only when mcp is non-null and supply the skill only when skill is non-null. Return actual inputTokens and outputTokens when available. Enforce a hard timeout and restrict all filesystem tools and subprocesses to the fixture using a sandbox; the runner itself does not sandbox agents. Do not grant access to host secrets or unrelated directories.
+
+The runner counterbalances arm order, creates fresh fixtures, hashes pre-existing files, checks required paths and reports individual trials and per-arm denominators. It does not check Dart compilation or semantic correctness yet. The incompatible architecture case is recorded but not scored. A refusal on negative cases is judged only by filesystem preservation; response correctness still needs a rubric. Results are structural checks, not a full measure of agent quality. No actual model results have been generated. Do not substitute a deterministic mock for a real agent and call it a benchmark.
