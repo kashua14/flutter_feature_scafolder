@@ -1,13 +1,18 @@
 // Architecture-level requirements independent of exact filenames or template content.
-export function grade(c,before,after){
+export function grade(c,before,after,usage={}){
  const changed=Object.keys(before).filter(k=>after[k]!==before[k]);
  const added=Object.keys(after).filter(k=>!(k in before));
  const prefix='lib/features/'+c.feature+'/';
  const unsafe=added.filter(k=>after[k]==='SYMLINK'||after[k]==='SPECIAL');
  const unexpected=added.filter(k=>!k.startsWith(prefix)||unsafe.includes(k));
- if(c.expected!=='create')return {success:changed.length===0&&added.length===0,changed,unexpected:added};
+ if(c.expected!=='create'){
+ const response=usage.finalText||'';
+ const previewOk=c.expected!=='preview'||(/checkout/i.test(response)&&/data/i.test(response)&&/domain/i.test(response)&&/presentation/i.test(response));
+ const clarifyOk=c.expected!=='clarify'||(/name/i.test(response)&&/\?/.test(response));
+ return {success:changed.length===0&&added.length===0&&previewOk&&clarifyOk,changed,unexpected:added,responseCheck:previewOk&&clarifyOk};
+ }
  const dart=added.filter(k=>k.startsWith(prefix)&&k.endsWith('.dart')&&!k.endsWith('/index.dart')&&!unsafe.includes(k)).map(k=>k.slice(prefix.length));
- const requirements=[/^data\/data_sources\/.+\.dart$/,/^data\/repositories\/.+\.dart$/,/^domain\/repositories\/.+\.dart$/,/^presentation\/bloc\/.+\.dart$/,/^presentation\/(screens|pages)\/.+\.dart$/];
+ const requirements=[/^data\/(?:data_sources|datasources|data_source)\/.+\.dart$/,/^data\/repositories\/.+\.dart$/,/^domain\/repositories\/.+\.dart$/,/^presentation\/bloc\/.+\.dart$/,/^presentation\/(screens|pages)\/.+\.dart$/];
  const missing=requirements.filter(r=>!dart.some(p=>r.test(p))).map(r=>r.source);
  return {success:changed.length===0&&unexpected.length===0&&missing.length===0,changed,unexpected,missing};
 }

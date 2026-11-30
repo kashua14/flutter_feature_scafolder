@@ -62,7 +62,7 @@ export async function runAgent({root,prompt,mcp,skill}){
     tools.push(tool(t.name,t.description||t.name,{featureName:str}));
    }
   }
-  const instructions='You are a Flutter coding agent working only within an isolated fixture. Use available tools to perform the user task, not just describe it. Never overwrite existing files, modify dependencies, escape the fixture, or invent a successful result. If prerequisites or feature names are invalid, explain the problem. For BLoC features use lib/features/<name>/data, domain and presentation with data_sources, repositories, bloc and screens. Use ordinary tools when appropriate. '+(skill||'');
+  const instructions='You are a Flutter coding agent working only within an isolated fixture. Use available tools to perform the user task, not just describe it. Never overwrite existing files, modify dependencies, escape the fixture, or invent a successful result. If prerequisites or feature names are invalid, explain the problem. For explicit creation with a clear name, proceed without asking again; for preview-only requests never create files; ask for a missing feature name. For BLoC features use lib/features/<name>/data, domain and presentation with data_sources, repositories, bloc and screens. Use ordinary tools when appropriate. '+(skill||'');
   let input=[{role:'user',content:prompt}];
   for(let round=0;round<12;round++){
    const remaining=deadline-Date.now();if(remaining<=0)throw Error('Trial deadline reached');
