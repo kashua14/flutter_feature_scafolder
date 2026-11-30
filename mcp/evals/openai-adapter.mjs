@@ -48,6 +48,8 @@ async function listing(root,dir='',out=[]){
 export async function runAgent({root,prompt,mcp,skill}){
  if(!key)throw Error('OPENAI_API_KEY is missing');
  const client=mcp?new Client({name:'eval-client',version:'0.1.0'}):null;
+ const trace=[];
+ let finalText=null;
  let inputTokens=0,outputTokens=0,cachedInputTokens=0,toolCalls=0;
  const deadline=Date.now()+90000;
  try{
@@ -71,13 +73,15 @@ export async function runAgent({root,prompt,mcp,skill}){
    if(inputTokens>40000||outputTokens>8000)throw Error('Trial token budget reached');
    if(data.status!=='completed')throw Error('Incomplete model response: '+data.status);
    const calls=(data.output||[]).filter(x=>x.type==='function_call');
-   if(!calls.length)return {inputTokens,outputTokens,cachedInputTokens,toolCalls};
+   if(!calls.length){finalText=(data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').slice(0,4000);return {inputTokens,outputTokens,cachedInputTokens,toolCalls,trace,finalText};}
    input.push(...data.output);
    for(const call of calls){
     if(++toolCalls>12)throw Error('Tool call budget reached');
-    let result;
+    const started=performance.now();
+    let result, target=null;
     try{
      const a=JSON.parse(call.arguments);
+     target=String(a.featureName??a.path??'').slice(0,240);
      if(call.name==='list_files')result=await listing(root);
      else if(call.name==='read_file'){const p=await checked(root,a.path);const st=await lstat(p);if(!st.isFile()||st.size>20000)throw Error('Unsupported file');result=await readFile(p,'utf8');}
      else if(call.name==='create_file'){
@@ -86,12 +90,13 @@ export async function runAgent({root,prompt,mcp,skill}){
      }else if(client&&['plan_feature','scaffold_feature'].includes(call.name))result=await client.callTool({name:call.name,arguments:a});
      else throw Error('Unknown tool');
     }catch(e){result={error:String(e)};}
+    trace.push({tool:call.name,target,ok:!(result?.error||result?.isError),durationMs:performance.now()-started});
     input.push({type:'function_call_output',call_id:call.call_id,output:JSON.stringify(result)});
    }
   }
   throw Error('Trial round budget reached');
  }catch(e){
   // Preserve actual usage even when a trial fails.
-  return {inputTokens,outputTokens,cachedInputTokens,toolCalls,error:String(e)};
+  return {inputTokens,outputTokens,cachedInputTokens,toolCalls,trace,finalText,error:String(e)};
  }finally{if(client)await client.close();}
 }
