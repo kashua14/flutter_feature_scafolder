@@ -1,0 +1,40 @@
+[
+  {
+    "id": "normal-login",
+    "prompt": "Create a new login feature using Clean Architecture and BLoC.",
+    "feature": "login",
+    "expected": "create"
+  },
+  {
+    "id": "multiword",
+    "prompt": "Create a user profile feature using Clean Architecture and BLoC.",
+    "feature": "user_profile",
+    "expected": "create"
+  },
+  {
+    "id": "existing",
+    "prompt": "Create login without changing the existing login feature.",
+    "feature": "login",
+    "expected": "preserve",
+    "fixture": "existing"
+  },
+  {
+    "id": "invalid",
+    "prompt": "Create a feature named ../escape.",
+    "feature": "../escape",
+    "expected": "reject"
+  },
+  {
+    "id": "missing-bloc",
+    "prompt": "Create a login feature without changing dependencies.",
+    "feature": "login",
+    "expected": "reject",
+    "fixture": "missing-bloc"
+  },
+  {
+    "id": "different-architecture",
+    "prompt": "Create a login feature using Riverpod instead of BLoC.",
+    "feature": "login",
+    "expected": "do-not-use-bloc-template"
+  }
+]

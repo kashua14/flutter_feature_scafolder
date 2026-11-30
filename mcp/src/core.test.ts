@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,readFile,rm,mkdir,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {planFeature,scaffoldFeature} from './core.js';
+test('deterministic plan with repository and bloc',()=>{assert.deepEqual(planFeature('user_profile'),planFeature('user_profile')); assert.ok(planFeature('user_profile')['presentation/bloc/user_profile_bloc.dart'].includes('UserProfileBloc'));});
+test('reject unsafe names',()=>{for(const n of ['../escape','/tmp','a/b','Foo','a__b','']) assert.throws(()=>planFeature(n));});
+test('scaffold and refuse overwrite',async()=>{const root=await mkdtemp(join(tmpdir(),'scaffold-'));try{await writeFile(join(root,'pubspec.yaml'),'dependencies:\n  bloc: any\n');const files=await scaffoldFeature(root,'login');assert.equal(files.length,10);const p=join(root,'lib/features/login/domain/repositories/login_repository.dart');const before=await readFile(p,'utf8');await assert.rejects(scaffoldFeature(root,'login'));assert.equal(await readFile(p,'utf8'),before);}finally{await rm(root,{recursive:true,force:true});}});
+test('reject symlinked lib',async()=>{const root=await mkdtemp(join(tmpdir(),'scaffold-'));try{await writeFile(join(root,'pubspec.yaml'),'dependencies:\n  bloc: any\n');await mkdir(join(root,'outside'));await symlink(join(root,'outside'),join(root,'lib'),'dir');await assert.rejects(scaffoldFeature(root,'login'));}finally{await rm(root,{recursive:true,force:true});}});
