@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test dist/core.test.js dist/transport.test.js evals/rubric.test.mjs",
+    "test": "npm run build && node --test dist/core.test.js dist/transport.test.js evals/rubric.test.mjs evals/metrics.test.mjs evals/dataset.test.mjs",
     "start": "node dist/server.js",
     "eval": "node evals/run.mjs"
   },
