@@ -30,3 +30,6 @@ jobs:
           name: mcp-dependency-audit
           path: mcp/audit.json
           if-no-files-found: warn
+
+      - name: Reject high or critical dependency vulnerabilities
+        run: npm audit --audit-level=high
