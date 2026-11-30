@@ -13,7 +13,7 @@ jobs:
   pilot:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: mcp
@@ -24,16 +24,28 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts
       - run: npm test
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.3'
+          channel: stable
+      - name: Prepare pinned Flutter dependencies
+        run: |
+          fixture="$(mktemp -d)"
+          trap 'rm -rf "$fixture"' EXIT
+          printf "name: fixture\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndependencies:\n  flutter:\n    sdk: flutter\n  bloc: 9.0.0\n" > "$fixture/pubspec.yaml"
+          cd "$fixture"
+          flutter pub get
       - name: Run bounded agent trials
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           EVAL_REPETITIONS: ${{ inputs.repetitions }}
+          EVAL_FLUTTER_ANALYZE: '1'
           EVAL_MODEL: gpt-4.1-mini-2025-04-14
         run: |
           test -n "$OPENAI_API_KEY"
           node --input-type=module -e "import {preflight} from './evals/openai-adapter.mjs'; await preflight(); console.log('OpenAI preflight passed')"
           node evals/run.mjs evals/openai-adapter.mjs "$EVAL_REPETITIONS" > pilot-results.json
-          node -e "const d=require('./pilot-results.json'); console.log(JSON.stringify(d.summary,null,2)); const errors=d.results.filter(r=>r.error); console.log(JSON.stringify(errors.map(r=>({caseId:r.caseId,arm:r.arm,error:r.error})),null,2)); if(errors.some(r=>/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(r.error))) process.exitCode=1"
+          node -e "const d=require('./pilot-results.json'); console.log(JSON.stringify(d.summary,null,2)); console.log(JSON.stringify(d.results.filter(r=>r.analysis.status!=='not-run').map(r=>({caseId:r.caseId,arm:r.arm,trial:r.trial,analysis:r.analysis})),null,2)); const errors=d.results.filter(r=>r.error); console.log(JSON.stringify(errors.map(r=>({caseId:r.caseId,arm:r.arm,error:r.error})),null,2)); if(errors.some(r=>/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(r.error))||d.results.some(r=>r.analysis.status==='infrastructure-error')) process.exitCode=1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
