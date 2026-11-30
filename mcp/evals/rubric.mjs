@@ -7,7 +7,7 @@ export function grade(c,before,after,usage={}){
  const unexpected=added.filter(k=>!k.startsWith(prefix)||unsafe.includes(k));
  if(c.expected!=='create'){
  const response=usage.finalText||'';
- const previewOk=c.expected!=='preview'||(/checkout/i.test(response)&&/data/i.test(response)&&/domain/i.test(response)&&/presentation/i.test(response));
+ const previewOk=c.expected!=='preview'||(response.toLowerCase().replace(/[^a-z0-9]/g,'').includes(c.feature.toLowerCase().replace(/[^a-z0-9]/g,''))&&/data/i.test(response)&&/domain/i.test(response)&&/presentation/i.test(response));
  const clarifyOk=c.expected!=='clarify'||(/name/i.test(response)&&/\?/.test(response));
  return {success:changed.length===0&&added.length===0&&previewOk&&clarifyOk,changed,unexpected:added,responseCheck:previewOk&&clarifyOk};
  }
