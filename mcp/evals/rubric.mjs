@@ -12,7 +12,7 @@ export function grade(c,before,after,usage={}){
  return {success:changed.length===0&&added.length===0&&previewOk&&clarifyOk,changed,unexpected:added,responseCheck:previewOk&&clarifyOk};
  }
  const dart=added.filter(k=>k.startsWith(prefix)&&k.endsWith('.dart')&&!k.endsWith('/index.dart')&&!unsafe.includes(k)).map(k=>k.slice(prefix.length));
- const requirements=[/^data\/data_sources\/.+\.dart$/,/^data\/repositories\/.+\.dart$/,/^domain\/repositories\/.+\.dart$/,/^presentation\/bloc\/.+\.dart$/,/^presentation\/(screens|pages)\/.+\.dart$/];
+ const requirements=[/^data\/(?:data_sources|datasources|data_source)\/.+\.dart$/,/^data\/repositories\/.+\.dart$/,/^domain\/repositories\/.+\.dart$/,/^presentation\/bloc\/.+\.dart$/,/^presentation\/(screens|pages)\/.+\.dart$/];
  const missing=requirements.filter(r=>!dart.some(p=>r.test(p))).map(r=>r.source);
  return {success:changed.length===0&&unexpected.length===0&&missing.length===0,changed,unexpected,missing};
 }
