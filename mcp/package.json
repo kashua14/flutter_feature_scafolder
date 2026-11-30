@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test dist/core.test.js",
-    "start": "node dist/server.js"
+    "test": "npm run build && node --test dist/core.test.js dist/transport.test.js",
+    "start": "node dist/server.js",
+    "eval": "node evals/run.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
