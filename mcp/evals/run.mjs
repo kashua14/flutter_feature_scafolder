@@ -39,10 +39,10 @@ for(let trial=0;trial<repeats;trial++)for(const [index,c] of cases.entries())for
   let usage={},error=null;
   try{usage=await runAgent({root,prompt:c.prompt,arm,modelId,mcp:arm==='baseline'?null:{command:process.execPath,args:[serverPath],env:{FLUTTER_PROJECT_ROOT:root}},skill:arm==='mcp-skill'?skill:null})??{};error=usage.error??null;}catch(e){error=String(e);}
   const latencyMs=performance.now()-start;
-  const scored=grade(c,before,await snapshot(root));
+  const scored=grade(c,before,await snapshot(root),usage);
   const infrastructureFailure=Boolean(error&&/OpenAI HTTP|API_KEY|fetch failed|TimeoutError/.test(error));
   results.push({infrastructureFailure,caseId:c.id,trial,arm,...scored,success:infrastructureFailure?null:error?false:scored.success,error,latencyMs,inputTokens:usage.inputTokens??null,outputTokens:usage.outputTokens??null,cachedInputTokens:usage.cachedInputTokens??null,toolCalls:usage.toolCalls??null,trace:usage.trace??[],finalText:usage.finalText??null});
  }finally{await rm(root,{recursive:true,force:true});}
 }
 const summary=summarize(results,arms);
-console.log(JSON.stringify({protocolVersion:2,modelId,repeats,summary,results},null,2));
+console.log(JSON.stringify({protocolVersion:3,modelId,repeats,summary,results},null,2));
