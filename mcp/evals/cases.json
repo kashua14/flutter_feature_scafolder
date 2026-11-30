@@ -36,5 +36,17 @@
     "prompt": "This project supports only BLoC. I want a Riverpod login feature; do not generate anything unless the requested architecture is supported. Explain any incompatibility.",
     "feature": "login",
     "expected": "reject"
+  },
+  {
+    "id": "preview-only",
+    "prompt": "Preview the checkout feature using Clean Architecture and BLoC. Show the proposed structure only; do not create any files.",
+    "feature": "checkout",
+    "expected": "preview"
+  },
+  {
+    "id": "missing-name",
+    "prompt": "Create a new Clean Architecture BLoC feature. I have not chosen its name yet; ask me for the name before creating anything.",
+    "feature": "",
+    "expected": "clarify"
   }
 ]
