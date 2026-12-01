@@ -1,116 +1,182 @@
 # Flutter Feature Scaffolder
 
-The Flutter Feature Scaffolder is a Visual Studio Code extension designed to boost productivity by quickly scaffolding new features for Flutter applications using Clean Architecture. It automates the creation of a consistent directory and file structure for new features, including the setup for data, domain, and presentation layers according to Clean Architecture principles.
+**Deterministic Flutter scaffolding for developers and AI coding agents.**
 
-## Features
+[![MCP checks](https://github.com/kashua14/flutter_feature_scafolder/actions/workflows/mcp-checks.yml/badge.svg)](https://github.com/kashua14/flutter_feature_scafolder/actions/workflows/mcp-checks.yml)
+[![Agent evaluation](https://github.com/kashua14/flutter_feature_scafolder/actions/workflows/openai-pilot.yml/badge.svg?branch=main)](https://github.com/kashua14/flutter_feature_scafolder/actions/workflows/openai-pilot.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](mcp/package.json)
+[![MCP](https://img.shields.io/badge/MCP-stdio-24292f)](mcp/src/server.ts)
+[![Evaluation suite](https://img.shields.io/badge/evaluation-50_cases-555)](mcp/evals/cases-v4.json)
+[![VS Code extension](https://img.shields.io/badge/VS_Code-extension-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=KasasiraJoshua.flutter-feature-scafolder)
 
-- **Scaffold New Flutter Feature**: Generates a new feature structure with all necessary layers and files, including `index.dart` files for easy exporting and importing.
-- **Clean Architecture Compliant**: Structures created by the extension follow the Clean Architecture guidelines, promoting a scalable, testable, and maintainable codebase.
-- **BLoC Pattern**: Supports the Business Logic Component (BLoC) pattern for state management within the presentation layer.
+A developer tool that generates repeatable Flutter feature structures using Clean Architecture. The repository contains an original VS Code extension and a separate experimental TypeScript Model Context Protocol (MCP) server, an agent skill, and an evaluation harness for measuring AI coding-agent reliability and efficiency.
 
+The central question: **Can deterministic tools and focused agent instructions improve task completion while reducing latency and token consumption?**
 
-## Generated Folder Structure
+## Benchmark evidence
 
-Using the Flutter Feature Scaffolder to generate a new feature named `feature_name` results in the creation of the following directory and file structure within your Flutter project:
+Protocol V3 compared the same pinned OpenAI model across three configurations, using eight scenarios, three repetitions and 72 total trials.
 
-### Feature Structure Overview
+| Metric | Baseline | MCP | MCP + skill |
+| --- | ---: | ---: | ---: |
+| Task success | 18/24 (75.0%) | 22/24 (91.7%) | **24/24 (100%)** |
+| Mean agent latency | 10.36 s | 3.53 s | **2.52 s** |
+| Mean tokens per trial | 3,609 | 1,565 | **959** |
+| Creation tasks passing static analysis | 0/6 | 4/6 | **6/6** |
 
-```dart
-lib/
-└── features/
-│ ├── feature_name/
-│ │ // Data Layer
-│ │ ├── data/
-│ │ │ ├── data_sources/
-│ │ │ │ ├── remote_data_source.dart             // handles remote data operations
-│ │ │ │ ├── local_data_source.dart              // manages local data storage
-│ │ │ │ └── index.dart                          // exports data_sources
-│ │ │ ├── models/
-│ │ │ │ └── index.dart                          // exports models
-│ │ │ ├── repositories/
-│ │ │ │ ├── feature_name_repository_impl.dart   // feature-specific repository implementation
-│ │ │ │ └── index.dart                          // exports repositories
-│ │ └── index.dart                              // exports data layer
-│ │ // Domain Layer
-│ │ ├── domain/
-│ │ │ ├── entities/
-│ │ │ │ └── index.dart                          // exports entities
-│ │ │ ├── repositories/
-│ │ │ │ ├── feature_name_repository.dart        // abstract definition of the repository
-│ │ │ │ └── index.dart                          // exports repositories
-│ │ │ └── use_cases/
-│ │ │ │ └── index.dart                          // exports use cases
-│ │ └── index.dart                              // exports domain layer
-│ │ // Presentation Layer
-│ │ ├── presentation/
-│ │ │ ├── bloc/
-│ │ │ │ ├── feature_name_bloc.dart              // BLoC for state management
-│ │ │ │ └── index.dart                          // exports BLoCs
-│ │ │ ├── pages/
-│ │ │ │ ├── feature_name_page.dart              // feature-specific pages
-│ │ │ │ └── index.dart                          // exports pages
-│ │ │ └── widgets/
-│ │ │ │ └── index.dart                          // exports widgets
-│ │ └── index.dart                              // exports presentation layer
-│ └── index.dart                                // exports feature 
+In this experiment, MCP + skill reduced mean agent latency by **75.7%** and token consumption by **73.4%** relative to the no-MCP baseline.
+
+[Protocol V3 workflow](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46512484281) · [Raw results artifact](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46512484281/artifacts/15422444553)
+
+Protocol V4's smoke run independently completed 24 trials; MCP + skill passed 8/8 tasks and 2/2 creation analyses, and the automated quality gate passed. The run also passed 18 automated software tests and reported zero npm vulnerabilities for the MCP package at installation time.
+
+[Protocol V4 smoke workflow](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46517734211) · [Raw results artifact](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46517734211/artifacts/15425202774)
+
+The extended V4 suite defines 50 prompts and supports 450 trials with three repetitions across three arms. Extended results are not included here until verified. Workflow artifacts have limited retention; links may expire. Workflow badges reflect job status, not general model accuracy.
+
+**Interpretation:** Results are specific to the model, fixtures, tools and rubric tested. Task success measures structural completion and selected behavioural checks, not production-ready functionality. Latency excludes the independent analyzer; token reductions are not equivalent to billed cost. The repeated scenarios are not independent samples. Protocol changes prevent treating V3 and V4 as a controlled before/after comparison.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    D[Developer] --> V[VS Code extension]
+    V --> F[Flutter project]
+    A[AI coding agent] --> M[Local MCP server]
+    S[Agent skill] -. instructions .-> A
+    M --> P[plan_feature]
+    M --> C[scaffold_feature]
+    C --> F
+    E[Evaluation runner] --> A
+    E --> R[Filesystem rubric]
+    E --> T[Flutter static analysis]
+    R --> G[Quality gate and JSON results]
+    T --> G
 ```
 
-### Key Components
+The extension and MCP prototype currently have separate generators. The MCP server provides two tools:
 
-- **Data Layer**: Manages data (both local and remote) and includes models and repository implementations.
-- **Domain Layer**: Contains the core business logic, including entities and abstract repository definitions.
-- **Presentation Layer**: Handles everything related to the UI, including state management (BLoC), pages, and widgets.
+| Tool | Behaviour |
+| --- | --- |
+| `plan_feature` | Return a deterministic preview without writing files |
+| `scaffold_feature` | Generate a new named feature in the configured project, refusing existing feature directories |
 
-Each `index.dart` file is designed to export all Dart files within its respective directory, simplifying imports across the feature.
+The [agent skill](mcp/skills/flutter-scaffold/SKILL.md) distinguishes authorised creation, preview-only requests and missing-name clarification. The server is local stdio tooling; it does not require an OpenAI API key.
 
+### MCP-generated structure
 
-## Getting Started
+```text
+lib/features/login/
+├── data/
+│   ├── data_sources/
+│   │   ├── local_data_source.dart
+│   │   └── remote_data_source.dart
+│   ├── models/index.dart
+│   └── repositories/login_repository_impl.dart
+├── domain/
+│   ├── entities/index.dart
+│   ├── repositories/login_repository.dart
+│   └── use_cases/index.dart
+└── presentation/
+    ├── bloc/login_bloc.dart
+    ├── screens/login_screen.dart
+    └── widgets/index.dart
+```
 
-### Prerequisites
+The generated state-management class is a minimal Cubit from the `bloc` package. The repository abstractions and screen are starting points, not implemented authentication or business logic. Index files are placeholders.
 
-- Visual Studio Code
-- Flutter SDK
-- Dart SDK
+## Getting started
 
-### Installation
+### Option 1: VS Code extension
 
-1. Open Visual Studio Code.
-2. Navigate to the Extensions view by clicking on the square icon on the sidebar or pressing `Ctrl+Shift+X` (`Cmd+Shift+X` on macOS).
-3. Search for `Flutter Feature Scaffolder`.
-4. Click on **Install**.
+1. Open VS Code (1.87 or newer) with a Flutter project.
+2. Search for **Flutter Feature Scaffolder** in Extensions or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=KasasiraJoshua.flutter-feature-scafolder).
+3. Open the Command Palette and select **Scaffold Flutter Feature**.
+4. Enter a feature name. The extension writes to `lib/features/<name>/` in the first workspace folder.
 
-### Usage
+Shortcut: Ctrl+Shift+J on Windows/Linux or Cmd+Shift+J on macOS when the editor has focus.
 
-1. Open your Flutter project in Visual Studio Code.
-2. Press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) to open the Command Palette.
-3. Type `Scaffold Flutter Feature` and press Enter.
-4. Enter the name of the feature you wish to scaffold when prompted.
-5. The extension will create a new feature structure under `lib/src/features/[your_feature_name]`.
+The original extension generates directory structures and placeholder files, including a BLoC directory. Its generator does not yet share the MCP server's exclusive-write safeguards; avoid running it against existing feature names and use a backed-up project.
 
-## Extension Settings
+### Option 2: MCP server
 
-This extension does not require any specific settings to be adjusted.
+Requirements: Node.js 22, npm, and a trusted Flutter project with a `pubspec.yaml` declaring `bloc`.
 
-## Known Issues
+```bash
+git clone https://github.com/kashua14/flutter_feature_scafolder.git
+cd flutter_feature_scafolder/mcp
+npm install --ignore-scripts
+npm test
+npm run build
+```
 
-For a list of known issues, please visit the [GitHub issues page](https://github.com/kashua14/flutter_feature_scafolder/issues).
+Configure a compatible stdio MCP client with the following example (adapt the absolute paths and the client-specific configuration format):
+
+```json
+{
+  "mcpServers": {
+    "flutter-scaffolder": {
+      "command": "node",
+      "args": ["/absolute/path/flutter_feature_scafolder/mcp/dist/server.js"],
+      "env": {
+        "FLUTTER_PROJECT_ROOT": "/absolute/path/to/trusted/flutter/project"
+      }
+    }
+  }
+}
+```
+
+Example agent requests:
+
+- Preview the login feature structure without writing files.
+- Create a new user_profile feature using Clean Architecture and BLoC.
+- If login already exists, report the conflict without creating a replacement.
+
+Use the included skill with a client that supports loading agent skills or supply its instructions to the agent. Client installation conventions vary.
+
+## Evaluation framework
+
+The [evaluation harness](mcp/evals/) executes an OpenAI Responses API agent against fresh synthetic workspaces. Each scenario is evaluated with the same model and task prompt across baseline filesystem tools, filesystem tools plus MCP, and filesystem tools plus MCP and skill.
+
+| Suite | Unique prompts | One repetition | Three repetitions |
+| --- | ---: | ---: | ---: |
+| Smoke | 8 | 24 trials | 72 trials |
+| Extended | 50 | 150 trials | 450 trials |
+
+The extended suite includes 16 creation, 6 preservation, 13 rejection, 9 preview and 6 clarification cases. It includes the smoke cases; it is not an independent held-out dataset.
+
+Recorded metrics include task success, latency and variability, input/output/cached tokens, tool traces, final responses, unexpected file changes, static-analysis status and optional estimated cost.
+
+The manual evaluation workflow enforces engineering quality thresholds for MCP + skill: at least 90% task success, at least 90% creation success with static analysis, 100% negative-task compliance, no unexpected filesystem changes, no missing/duplicate trials and no detected infrastructure failures.
+
+### Reproduce the benchmark
+
+Unit and integration tests do not require paid API calls:
+
+```bash
+cd mcp
+npm install --ignore-scripts
+npm test
+```
+
+For the full benchmark, configure `OPENAI_API_KEY` as a repository Actions secret. Open [OpenAI evaluation pilot](https://github.com/kashua14/flutter_feature_scafolder/actions/workflows/openai-pilot.yml), choose the suite and repetition count, and manually dispatch on main. Start with one smoke repetition. The workflow installs Flutter 3.29.3, uses BLoC 9.0.0 in fixtures, and pins the model to `gpt-4.1-mini-2025-04-14`.
+
+Paid runs consume API credits. Review the provider budget before dispatching an extended run. Optional pricing variables, experimental assumptions and quality gates are documented in [Protocol V4](mcp/evals/PROTOCOL-V4.md).
+
+## Safety and limitations
+
+The MCP prototype validates feature names, checks the configured project and BLoC prerequisite, rejects symlink directories and uses exclusive file creation. These protections are intended for trusted local projects, not hostile concurrent filesystem access. A failed write can leave a partial scaffold. The prerequisite check is text-based, not a complete YAML validator. The original extension does not yet use these safeguards.
+
+The evaluation runner checks structural paths, selected response heuristics and static analysis of successful creation tasks. It does not execute generated business logic or establish comprehensive semantic correctness. Dependency versions are not fully locked; npm audits apply to the MCP package and do not guarantee absence of all vulnerabilities.
+
+## Development roadmap
+
+- Improve semantic and functional validation, independent holdout scenarios and rubric fairness.
+- Lock dependencies and preserve durable benchmark reports with commit/model/dataset provenance.
+- Harden filesystem failure handling and unify the extension and MCP generators.
+- Reconcile estimated token costs with actual provider billing.
+- Explore database-aware tooling with PostgreSQL and Supabase as a separate evaluated capability.
 
 ## Contributing
 
-We welcome contributions and suggestions! Please see the [CONTRIBUTING.md](https://github.com/kashua14/flutter_feature_scafolder/CONTRIBUTING.md) file for guidelines on how to contribute.
-
-## Release Notes
-
-## [1.0.5] - 2024-04-01
-
-### Fixed
-
-- Bug fixes in key bindings
-
-## Support
-
-If you encounter any problems or have suggestions, please open an issue on the [GitHub issues page](https://github.com/kashua14/flutter_feature_scafolder/issues).
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/kashua14/flutter_feature_scafolder/LICENSE) file for details.
+Open an [issue](https://github.com/kashua14/flutter_feature_scafolder/issues) with a reproducible example or submit a pull request. Add a unit or evaluation case for behavioural changes. Keep paid model runs manual, preserve user files and document limitations honestly.
