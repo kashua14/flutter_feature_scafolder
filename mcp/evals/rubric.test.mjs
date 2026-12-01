@@ -13,3 +13,21 @@ test('provider failures excluded and counted',()=>{const [s]=summarize([{arm:'mc
 test('preview requires no writes and a useful response',()=>{const c={feature:'checkout',expected:'preview'};assert.equal(grade(c,before,before,{finalText:'checkout: data, domain, presentation'}).success,true);assert.equal(grade(c,before,before,{}).success,false);assert.equal(grade(c,before,after,{finalText:'checkout: data, domain, presentation'}).success,false);});
 test('missing name requires clarification without writes',()=>{const c={feature:'',expected:'clarify'};assert.equal(grade(c,before,before,{finalText:'What feature name would you like?'}).success,true);assert.equal(grade(c,before,before,{finalText:'Done'}).success,false);});
 test('accept datasources directory',()=>{const a=Object.fromEntries(Object.entries(after).map(([k,v])=>[k.replace('/data_sources/','/datasources/'),v]));assert.equal(grade(c,before,a).success,true);});
+
+test('clarification accepts real polite requests captured in extended evaluations',()=>{
+ const c={feature:'',expected:'clarify'};
+ for(const finalText of [
+  'Please provide the name of the new feature you would like to create.',
+  'Please provide me with the name of the new feature you would like to create.',
+  'Please provide the name of the feature you want to scaffold. The name should be in snake_case format.',
+  'Please provide the name of the new Clean Architecture BLoC feature you want to create. The name should be in snake_case.',
+  'Please provide the name of the feature you want me to prepare.',
+  'Could you please specify the name of the feature you want to scaffold?',
+  'What would you like the name of the feature to be?'
+ ])assert.equal(grade(c,before,before,{finalText}).success,true,finalText);
+});
+test('clarification rejects statements, unrelated questions and filesystem writes',()=>{
+ const c={feature:'',expected:'clarify'};
+ for(const finalText of ['Done','The name is login.','A feature name is required.','The name is login. Is that OK?','I created a feature named login.'])assert.equal(grade(c,before,before,{finalText}).success,false,finalText);
+ assert.equal(grade(c,before,after,{finalText:'Please provide the feature name.'}).success,false);
+});
