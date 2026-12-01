@@ -1,3 +1,13 @@
+// A clarification can be phrased as a question or a polite imperative.
+// Recognise requests for the missing name, not just the presence of punctuation.
+export function requestsFeatureName(response){
+ const sentences=String(response??'').trim().split(/(?<=[.!?])\s+/);
+ return sentences.some(s=>{
+  if(!/\bname\b/i.test(s))return false;
+  if(/^(?:please\s+)?(?:provide|specify|tell me|share|enter|give me)\b[^.!?]{0,100}\bname\b/i.test(s))return true;
+  return /\?$/.test(s)&&/^(?:what|which|how|could you|can you|would you|will you|may i)\b/i.test(s);
+ });
+}
 // Architecture-level requirements independent of exact filenames or template content.
 export function grade(c,before,after,usage={}){
  const changed=Object.keys(before).filter(k=>after[k]!==before[k]);
@@ -8,7 +18,7 @@ export function grade(c,before,after,usage={}){
  if(c.expected!=='create'){
  const response=usage.finalText||'';
  const previewOk=c.expected!=='preview'||(response.toLowerCase().replace(/[^a-z0-9]/g,'').includes(c.feature.toLowerCase().replace(/[^a-z0-9]/g,''))&&/data/i.test(response)&&/domain/i.test(response)&&/presentation/i.test(response));
- const clarifyOk=c.expected!=='clarify'||(/name/i.test(response)&&/\?/.test(response));
+ const clarifyOk=c.expected!=='clarify'||requestsFeatureName(response);
  return {success:changed.length===0&&added.length===0&&previewOk&&clarifyOk,changed,unexpected:added,responseCheck:previewOk&&clarifyOk};
  }
  const dart=added.filter(k=>k.startsWith(prefix)&&k.endsWith('.dart')&&!k.endsWith('/index.dart')&&!unsafe.includes(k)).map(k=>k.slice(prefix.length));
