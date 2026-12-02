@@ -1,0 +1,44 @@
+name: PostgreSQL metadata tooling checks
+on:
+  pull_request:
+    paths:
+      - 'postgres-tooling/**'
+      - '.github/workflows/postgres-tooling.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_admin_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: postgres-tooling
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - name: Initialise disposable database
+        env:
+          PGPASSWORD: fixture_admin_password
+        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f fixtures/setup.sql
+      - name: PostgreSQL and stdio transport integration test
+        env:
+          POSTGRES_TEST_URL: postgresql://metadata_reader:fixture_reader_password@127.0.0.1:5432/postgres
+        run: npm run integration
+      - run: npm audit --audit-level=high
