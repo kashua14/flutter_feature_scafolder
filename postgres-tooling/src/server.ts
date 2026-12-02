@@ -4,6 +4,7 @@ import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {Inspector} from './inspector.js';
+import {tablesOutput,columnsOutput,respond} from './output.js';
 const connectionString=process.env.POSTGRES_METADATA_URL;
 if(!connectionString)throw Error('Set POSTGRES_METADATA_URL for a dedicated restricted database role');
 const url=new URL(connectionString);
@@ -18,10 +19,6 @@ const schemas=new Set((process.env.POSTGRES_METADATA_SCHEMAS||'public').split(',
 if(!schemas.size||[...schemas].some(s=>!/^[a-z][a-z0-9_]{0,62}$/.test(s)||s.startsWith('pg_')||['information_schema','auth','storage','vault'].includes(s)))throw Error('Invalid schema allowlist');
 const inspector=new Inspector(pool,schemas);
 const server=new McpServer({name:'postgres-metadata-inspector',version:'0.1.0'});
-async function respond(fn:()=>Promise<unknown>){
- try{return {content:[{type:'text' as const,text:JSON.stringify(await fn())}]};}
- catch{return {isError:true,content:[{type:'text' as const,text:'Metadata inspection failed or request was not permitted.'}]};}
-}
-server.registerTool('list_tables',{description:'List visible tables and RLS flags in an allowed schema. No table rows.',inputSchema:{schema:z.string().max(63)},annotations:{readOnlyHint:true}},({schema})=>respond(()=>inspector.listTables(schema)));
-server.registerTool('describe_table',{description:'List visible column metadata for an allowed table. No defaults or row values.',inputSchema:{schema:z.string().max(63),table:z.string().max(63)},annotations:{readOnlyHint:true}},({schema,table})=>respond(()=>inspector.describeTable(schema,table)));
+server.registerTool('list_tables',{description:'List visible tables and RLS flags in an allowed schema. No table rows.',inputSchema:{schema:z.string().max(63)},outputSchema:tablesOutput.shape,annotations:{readOnlyHint:true}},({schema})=>respond(tablesOutput,()=>inspector.listTables(schema)));
+server.registerTool('describe_table',{description:'List visible column metadata for an allowed table. No defaults or row values.',inputSchema:{schema:z.string().max(63),table:z.string().max(63)},outputSchema:columnsOutput.shape,annotations:{readOnlyHint:true}},({schema,table})=>respond(columnsOutput,()=>inspector.describeTable(schema,table)));
 await server.connect(new StdioServerTransport());
