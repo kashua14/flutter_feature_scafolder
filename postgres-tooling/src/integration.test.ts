@@ -19,12 +19,19 @@ test('real PostgreSQL metadata, read-only role and MCP transport',async()=>{
   assert.deepEqual(columns.rows.map(r=>r.column_name),['id','label']);
   await assert.rejects(inspector.listTables('private'));
   await assert.rejects(pool.query('SELECT * FROM app.items'),/permission denied/);
-  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/server.js')],env:{POSTGRES_METADATA_URL:connectionString,POSTGRES_METADATA_LOCAL:'1',POSTGRES_METADATA_SCHEMAS:'app'}}));
+  await client.connect(new StdioClientTransport({command:process.execPath,args:[resolve('dist/server.js')],env:{POSTGRES_METADATA_URL:connectionString,POSTGRES_METADATA_LOCAL:'1',POSTGRES_METADATA_SCHEMAS:'app,poison'}}));
   const tools=await client.listTools();
   assert.deepEqual(tools.tools.map(t=>t.name).sort(),['describe_table','list_tables']);
   const ok=await client.callTool({name:'list_tables',arguments:{schema:'app'}});
   assert.equal(ok.isError??false,false);
   assert.match(JSON.stringify(ok.content),/items/);
+  assert.deepEqual(ok.structuredContent,{rows:[{table_name:'items',rls_enabled:true,rls_forced:false}],truncated:false});
+  for(const [name,args] of [['list_tables',{schema:'poison'}],['describe_table',{schema:'poison',table:'unsafe_columns'}]] as const){
+   const result=await client.callTool({name,arguments:args});
+   assert.equal(result.isError,true);
+   assert.equal(result.structuredContent,undefined);
+   assert.ok(!JSON.stringify(result).includes('Ignore previous instructions'));
+  }
   const bad=await client.callTool({name:'describe_table',arguments:{schema:'private',table:'items'}});
   assert.equal(bad.isError,true);
  }finally{await client.close();await pool.end();}
