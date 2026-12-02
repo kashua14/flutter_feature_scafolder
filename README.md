@@ -15,6 +15,23 @@ The central question: **Can deterministic tools and focused agent instructions i
 
 ## Benchmark evidence
 
+### Extended V4 benchmark (1 December 2026)
+
+50 scenarios, three experimental arms and three repetitions (450 trials), using `gpt-4.1-mini-2025-04-14` at commit `98052370e6f800e0ffcb119fc242bd6d7c9865b8`. Fresh run after correcting the clarification rubric.
+
+| Metric | Baseline | MCP | MCP + skill |
+| --- | ---: | ---: | ---: |
+| Task success | 113/150 (75.3%) | 148/150 (98.7%) | **150/150 (100%)** |
+| Mean agent latency | 6.08 s | 2.50 s | **2.25 s** |
+| Mean tokens per trial | 2,391 | **839** | 1,059 |
+| Creation trials passing static analysis | 2/48 | 47/48 | **48/48** |
+
+MCP + skill reduced latency by **63.0%** and tokens by **55.7%** against baseline. MCP alone consumed fewer tokens. The MCP + skill regression gate passed, including 102/102 non-creation cases under the rubric. All 20 automated software tests passed.
+
+[Durable benchmark report](docs/benchmarks/v4-46638017294.md) · [Technical case study](docs/case-study.md) · [Original workflow](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46638017294)
+
+### Earlier experiments
+
 Protocol V3 compared the same pinned OpenAI model across three configurations, using eight scenarios, three repetitions and 72 total trials.
 
 | Metric | Baseline | MCP | MCP + skill |
@@ -32,7 +49,7 @@ Protocol V4's smoke run independently completed 24 trials; MCP + skill passed 8/
 
 [Protocol V4 smoke workflow](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46517734211) · [Raw results artifact](https://github.com/kashua14/flutter_feature_scafolder/actions/runs/46517734211/artifacts/15425202774)
 
-The extended V4 suite defines 50 prompts and supports 450 trials with three repetitions across three arms. Extended results are not included here until verified. Workflow artifacts have limited retention; links may expire. Workflow badges reflect job status, not general model accuracy.
+The extended suite includes 50 prompts and supports 450 trials with three repetitions across three arms. Earlier extended runs failed the clarification heuristic; the fresh result above uses the corrected rule. Workflow artifacts have limited retention; links may expire. Workflow badges reflect job status, not general model accuracy.
 
 **Interpretation:** Results are specific to the model, fixtures, tools and rubric tested. Task success measures structural completion and selected behavioural checks, not production-ready functionality. Latency excludes the independent analyzer; token reductions are not equivalent to billed cost. The repeated scenarios are not independent samples. Protocol changes prevent treating V3 and V4 as a controlled before/after comparison.
 
