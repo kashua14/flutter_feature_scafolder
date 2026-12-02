@@ -38,6 +38,10 @@ The process must also receive `POSTGRES_METADATA_URL` from the client environmen
 
 The PR workflow provisions a disposable PostgreSQL 16 service and runs unit tests and an integration test over actual SQL plus stdio MCP transport. The fixture grants REFERENCES privileges for metadata visibility, with no SELECT permission; it includes a separate disallowed schema and an RLS-enabled table. The integration test verifies the role cannot select table rows. It does not use a live Supabase account or paid model calls.
 
+## Untrusted metadata
+
+Successful responses expose MCP `structuredContent` with declared output schemas and a validated JSON text fallback for compatible clients. Table and column names must match the supported lowercase identifier alphabet; unexpected fields, unsupported data types or unsafe identifiers fail the entire request without echoing the offending values. Names are never silently rewritten. This reduces the attack surface, but structured data and valid identifiers may still influence a model. Treat all tool output as untrusted data, scope agent tools and require authorisation for consequential downstream actions. The adversarial integration fixture checks response boundaries, not model-level prompt-injection resistance.
+
 ## Boundaries
 
 Fixed parameterised catalog queries, explicit read-only transactions, allowlisted schemas, connection/query timeouts and bounded outputs. RLS flags alone do not establish whether policies are correct. Metadata can itself be sensitive: expose only deliberately authorised schemas. This prototype supports simple lowercase identifiers, not all PostgreSQL identifiers; output is capped at 100 rows and indicates truncation. It is not a full Supabase MCP replacement. Hosted Supabase connectivity, credential lifecycle and separate agent evaluation remain unverified. No results from the Flutter benchmark are attributed to this tool.
